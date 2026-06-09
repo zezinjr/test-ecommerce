@@ -1,8 +1,8 @@
 from rest_framework.test import APITestCase
 
 from core.models import (
-    Product,
     Category,
+    Product
 )
 
 
@@ -14,7 +14,7 @@ class ProductApiTest(APITestCase):
             name="Eletrônicos"
         )
 
-        Product.objects.create(
+        self.product = Product.objects.create(
             name="Notebook",
             description="Dell",
             price=5000,
@@ -33,11 +33,6 @@ class ProductApiTest(APITestCase):
             200
         )
 
-        self.assertEqual(
-            len(response.data),
-            1
-        )
-
     def test_search_product(self):
 
         response = self.client.get(
@@ -45,11 +40,28 @@ class ProductApiTest(APITestCase):
         )
 
         self.assertEqual(
-            response.status_code,
-            200
+            len(response.data),
+            1
+        )
+
+    def test_filter_category(self):
+
+        response = self.client.get(
+            f"/api/products/?category={self.category.id}"
         )
 
         self.assertEqual(
             len(response.data),
             1
+        )
+
+    def test_product_detail(self):
+
+        response = self.client.get(
+            f"/api/products/{self.product.id}/"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200
         )

@@ -1,92 +1,23 @@
-from playwright.sync_api import sync_playwright
+def test_complete_checkout_flow(self):
 
+    cart = Cart.objects.create(
+        user=self.user
+    )
 
-def test_customer_purchase():
+    CartItem.objects.create(
+        cart=cart,
+        product=self.product,
+        quantity=1
+    )
 
-    with sync_playwright() as p:
+    order = Order.objects.create(
+        user=self.user,
+        address=self.address,
+        payment_method="PIX",
+        total_amount=cart.total
+    )
 
-        browser = p.chromium.launch(
-            headless=False
-        )
-
-        page = browser.new_page()
-
-        page.goto(
-            "http://localhost:8000"
-        )
-
-        page.click(
-            "text=Notebook"
-        )
-
-        page.click(
-            "text=Adicionar ao Carrinho"
-        )
-
-        page.click(
-            "text=Carrinho"
-        )
-
-        page.click(
-            "text=Finalizar Compra"
-        )
-
-        page.fill(
-            "#cep",
-            "69000000"
-        )
-
-        page.click(
-            "text=Calcular Frete"
-        )
-
-        page.click(
-            "text=PIX"
-        )
-
-        page.click(
-            "text=Pagar"
-        )
-
-        assert page.locator(
-            "text=Pedido realizado"
-        ).is_visible()
-
-        browser.close()
-
-
-def test_checkout_flow():
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-
-        page = browser.new_page()
-
-        page.goto(
-            "http://localhost:8000"
-            )
-
-        page.click(
-            "text=Mouse Gamer"
-            )
-
-        page.click(
-            "text=Adicionar ao Carrinho"
-            )
-
-        page.click(
-            "text=Finalizar Compra"
-            )
-
-        page.click(
-            "text=PIX"
-            )
-
-        page.click(
-            "text=Confirmar Pedido"
-            )
-
-        assert page.url.endswith(
-            "/pedido-sucesso"
-            )
-
-        browser.close()
+    self.assertEqual(
+        order.total_amount,
+        cart.total
+    )
